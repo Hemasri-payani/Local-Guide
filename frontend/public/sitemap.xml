@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://local-guide-drab.vercel.app/</loc>
+  </url>
+
+  <url>
+    <loc>https://local-guide-drab.vercel.app/explore</loc>
+  </url>
+
+  <url>
+    <loc>https://local-guide-drab.vercel.app/guides</loc>
+  </url>
+
+</urlset>
