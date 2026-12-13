@@ -1,0 +1,14 @@
+export const destinations = [
+  { id: 'd1', name: 'Charminar', city: 'Hyderabad', category: 'Heritage', duration: '1–2 hours', image: 'https://images.unsplash.com/photo-1565552629475-7a5f4f8f8b9d?auto=format&fit=crop&w=1000&q=85', description: 'Explore Hyderabad’s iconic monument and the lively lanes around it.' },
+  { id: 'd2', name: 'Golconda Fort', city: 'Hyderabad', category: 'History', duration: '2–3 hours', image: 'https://images.unsplash.com/photo-1606293926075-69a00db_ac21?auto=format&fit=crop&w=1000&q=85', description: 'Discover the stories, architecture and views of this historic fort.' },
+  { id: 'd3', name: 'Hussain Sagar', city: 'Hyderabad', category: 'Nature', duration: '1–2 hours', image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85', description: 'Enjoy lakeside views and a relaxed city experience.' },
+  { id: 'd4', name: 'Taj Mahal', city: 'Agra', category: 'Heritage', duration: '2–3 hours', image: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1000&q=85', description: 'Experience one of the world’s best-known architectural landmarks.' },
+  { id: 'd5', name: 'Hawa Mahal', city: 'Jaipur', category: 'Culture', duration: '1–2 hours', image: 'https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=1000&q=85', description: 'Explore Jaipur’s celebrated Palace of Winds and nearby markets.' },
+  { id: 'd6', name: 'Gateway of India', city: 'Mumbai', category: 'Heritage', duration: '1 hour', image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1000&q=85', description: 'Take in the waterfront landmark and the energy of South Mumbai.' }
+]
+
+export const guides = [
+  { id: 'g1', name: 'Aarav Reddy', city: 'Hyderabad', languages: ['English', 'Telugu', 'Hindi'], experience: 5, rating: 4.9, reviews: 128, price: 650, verified: true, bio: 'Heritage enthusiast who loves sharing the stories behind Hyderabad’s monuments and food culture.', photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=85' },
+  { id: 'g2', name: 'Sana Khan', city: 'Hyderabad', languages: ['English', 'Hindi', 'Urdu'], experience: 3, rating: 4.8, reviews: 86, price: 550, verified: true, bio: 'Local culture and architecture guide. I design relaxed, informative city walks.', photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=85' },
+  { id: 'g3', name: 'Vikram Sharma', city: 'Jaipur', languages: ['English', 'Hindi'], experience: 7, rating: 5.0, reviews: 204, price: 900, verified: true, bio: 'Specialist in Rajasthan history, architecture and traditional craft experiences.', photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=85' }
+]
