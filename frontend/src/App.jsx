@@ -9,6 +9,7 @@ import Auth from './pages/Auth'
 import MyBookings from './pages/MyBookings'
 import GuideDashboard from './pages/GuideDashboard'
 import ProtectedRoute from './components/ProtectedRoute'
+import DestinationDetails from './pages/DestinationDetails'
 
 function Footer() {
   return (
@@ -49,6 +50,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
+        <Route path="/destination/:id" element={<DestinationDetails />} />
         <Route path="/guides" element={<Guides />} />
         <Route path="/guides/:id" element={<GuideProfile />} />
         <Route path="/book/:id" element={<Booking />} />

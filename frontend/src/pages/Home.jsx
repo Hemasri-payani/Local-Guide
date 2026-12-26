@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import {
   Search,
   MapPin,
@@ -40,6 +41,24 @@ export default function Home() {
 
   return (
     <>
+    <Helmet>
+  <title>LocalGuide – Discover Destinations & Book Local Guides</title>
+
+  <meta
+    name="description"
+    content="Discover amazing destinations, explore tourist attractions and book trusted local tour guides with LocalGuide. Experience travel like a local."
+  />
+
+  <meta
+    name="keywords"
+    content="LocalGuide, local tour guides, tourism platform, travel guide booking, tourist destinations in India"
+  />
+
+  <link
+    rel="canonical"
+    href="https://local-guide-drab.vercel.app/"
+  />
+</Helmet>
       <section className="hero">
         <div className="hero-overlay"></div>
 
