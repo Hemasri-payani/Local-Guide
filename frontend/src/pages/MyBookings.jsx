@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, getAuthHeaders } from '../lib/api'
 
 export default function MyBookings() {
@@ -74,6 +75,10 @@ export default function MyBookings() {
     }
   }
 
+  function getStatusClass(status) {
+    return `booking-status ${status}`
+  }
+
   if (loading) {
     return (
       <main className="container page-section">
@@ -84,6 +89,7 @@ export default function MyBookings() {
 
   return (
     <main className="container page-section">
+
       <div className="page-intro">
         <div className="eyebrow">YOUR TRAVEL EXPERIENCES</div>
         <h1>My <em>Bookings</em></h1>
@@ -103,9 +109,14 @@ export default function MyBookings() {
       )}
 
       <div className="booking-list">
+
         {bookings.map(booking => (
+
           <article className="form-card" key={booking.id}>
-            <h3>{booking.destinations?.name || 'Destination'}</h3>
+
+            <h3>
+              {booking.destinations?.name || 'Destination'}
+            </h3>
 
             <p>
               <strong>Guide:</strong>{' '}
@@ -136,8 +147,8 @@ export default function MyBookings() {
 
             <p>
               <strong>Booking status:</strong>{' '}
-              <span className="rating">
-                {booking.booking_status}
+              <span className={getStatusClass(booking.booking_status)}>
+                {booking.booking_status.toUpperCase()}
               </span>
             </p>
 
@@ -161,12 +172,25 @@ export default function MyBookings() {
               </button>
             )}
 
+            {booking.booking_status === 'completed' && (
+              <Link
+                to={`/guides/${booking.guide_id}`}
+                className="btn btn-primary"
+              >
+                Review Guide
+              </Link>
+            )}
+
             <small className="muted">
               Booking ID: {booking.id}
             </small>
+
           </article>
+
         ))}
+
       </div>
+
     </main>
   )
 }
