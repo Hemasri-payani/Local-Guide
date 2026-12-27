@@ -68,7 +68,7 @@ export default function GuideProfile() {
             const completed = (bookingData.bookings || []).filter(
               booking =>
                 booking.guide_id === id &&
-                booking.booking_status === 'completed'
+                booking.status === 'completed'
             )
 
             setCompletedBookings(completed)

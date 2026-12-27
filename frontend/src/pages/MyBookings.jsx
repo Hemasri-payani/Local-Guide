@@ -5,34 +5,81 @@ export default function MyBookings() {
   const [bookings, setBookings] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [cancellingId, setCancellingId] = useState(null)
+  const [message, setMessage] = useState('')
+
+  async function loadBookings() {
+    try {
+      setLoading(true)
+      setError('')
+
+      const headers = await getAuthHeaders()
+
+      if (!headers.Authorization) {
+        setError('Please log in to view your bookings.')
+        return
+      }
+
+      const response = await api.get('/bookings/mine', { headers })
+
+      setBookings(response.data.bookings || [])
+    } catch (err) {
+      setError(
+        err.response?.data?.error || 'Unable to load your bookings.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    async function loadBookings() {
-      try {
-        const headers = await getAuthHeaders()
-
-        if (!headers.Authorization) {
-          setError('Please log in to view your bookings.')
-          return
-        }
-
-        const response = await api.get('/bookings/mine', { headers })
-
-        setBookings(response.data.bookings || [])
-      } catch (err) {
-        setError(
-          err.response?.data?.error || 'Unable to load your bookings.'
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
-
     loadBookings()
   }, [])
 
+  async function cancelBooking(bookingId) {
+    const confirmed = window.confirm(
+      'Are you sure you want to cancel this booking?'
+    )
+
+    if (!confirmed) return
+
+    try {
+      setCancellingId(bookingId)
+      setMessage('')
+      setError('')
+
+      const headers = await getAuthHeaders()
+
+      const response = await api.patch(
+        `/bookings/${bookingId}/cancel`,
+        {},
+        { headers }
+      )
+
+      setBookings(previous =>
+        previous.map(booking =>
+          booking.id === bookingId
+            ? response.data.booking
+            : booking
+        )
+      )
+
+      setMessage('Booking cancelled successfully.')
+    } catch (err) {
+      setError(
+        err.response?.data?.error || 'Unable to cancel booking.'
+      )
+    } finally {
+      setCancellingId(null)
+    }
+  }
+
   if (loading) {
-    return <main className="container page-section">Loading your bookings...</main>
+    return (
+      <main className="container page-section">
+        Loading your bookings...
+      </main>
+    )
   }
 
   return (
@@ -44,6 +91,7 @@ export default function MyBookings() {
       </div>
 
       {error && <p className="form-message">{error}</p>}
+      {message && <p className="form-message">{message}</p>}
 
       {!error && bookings.length === 0 && (
         <div className="form-card">
@@ -66,7 +114,8 @@ export default function MyBookings() {
 
             <p>
               <strong>City:</strong>{' '}
-              {booking.destinations?.city || booking.guides?.city || '—'}
+              {booking.destinations?.city ||
+                booking.guides?.city || '—'}
             </p>
 
             <p>
@@ -87,14 +136,34 @@ export default function MyBookings() {
 
             <p>
               <strong>Booking status:</strong>{' '}
-              <span className="rating">{booking.booking_status}</span>
+              <span className="rating">
+                {booking.booking_status}
+              </span>
             </p>
 
             <p>
-              <strong>Payment status:</strong> {booking.payment_status}
+              <strong>Payment status:</strong>{' '}
+              {booking.payment_status}
             </p>
 
-            <small className="muted">Booking ID: {booking.id}</small>
+            {['pending', 'accepted'].includes(
+              booking.booking_status
+            ) && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={cancellingId === booking.id}
+                onClick={() => cancelBooking(booking.id)}
+              >
+                {cancellingId === booking.id
+                  ? 'Cancelling...'
+                  : 'Cancel Booking'}
+              </button>
+            )}
+
+            <small className="muted">
+              Booking ID: {booking.id}
+            </small>
           </article>
         ))}
       </div>

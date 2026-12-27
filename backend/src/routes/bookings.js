@@ -345,10 +345,15 @@ router.get('/guide/mine', async (req, res) => {
                 .order('created_at', { ascending: false })
 
         if (bookingError) {
-            return res.status(400).json({
-                error: bookingError.message
-            })
-        }
+    console.error('Guide bookings error:', bookingError)
+
+    return res.status(400).json({
+        error: bookingError.message
+    })
+}
+
+console.log('Guide ID:', guide.id)
+console.log('Fetched bookings:', bookings)
 
         res.json({
             guide,
@@ -622,5 +627,75 @@ router.patch('/:id/complete', async (req, res) => {
         })
     }
 })
+// ==========================================
+// 7. CANCEL A TOURIST BOOKING
+// ==========================================
 
+router.patch('/:id/cancel', async (req, res) => {
+  try {
+    if (!supabaseAdmin) {
+      return res.status(503).json({
+        error: 'Database not configured'
+      })
+    }
+
+    // Verify login
+    const authHeader = req.headers.authorization
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        error: 'Please log in first'
+      })
+    }
+
+    const token = authHeader.split(' ')[1]
+
+    const { data: authData, error: authError } =
+      await supabaseAdmin.auth.getUser(token)
+
+    if (authError || !authData.user) {
+      return res.status(401).json({
+        error: 'Invalid or expired session'
+      })
+    }
+
+    // Cancel only bookings belonging to this tourist
+    // Pending and accepted bookings can be cancelled
+    const { data: booking, error: bookingError } =
+      await supabaseAdmin
+        .from('bookings')
+        .update({
+          booking_status: 'cancelled'
+        })
+        .eq('id', req.params.id)
+        .eq('tourist_user_id', authData.user.id)
+        .in('booking_status', ['pending', 'accepted'])
+        .select()
+        .maybeSingle()
+
+    if (bookingError) {
+      return res.status(400).json({
+        error: bookingError.message
+      })
+    }
+
+    if (!booking) {
+      return res.status(400).json({
+        error: 'Booking cannot be cancelled'
+      })
+    }
+
+    res.json({
+      message: 'Booking cancelled successfully',
+      booking
+    })
+
+  } catch (error) {
+    console.error('Cancel booking error:', error)
+
+    res.status(500).json({
+      error: 'Internal server error'
+    })
+  }
+})
 export default router

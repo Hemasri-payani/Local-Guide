@@ -8,72 +8,90 @@ export default function Explore() {
   const [destinations, setDestinations] = useState([])
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('All')
+  const [state, setState] = useState('All')
+  const [city, setCity] = useState('All')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    let active = true
-
     async function fetchDestinations() {
       try {
         setLoading(true)
         setError('')
 
         const response = await api.get('/destinations')
-
-        if (active) {
-          setDestinations(response.data.destinations || [])
-        }
+        setDestinations(response.data.destinations || [])
       } catch (err) {
-        console.error('Destination API Error:', err)
+  console.error('Destination API Error:', err)
 
-        if (active) {
-          setError(
-            err.response?.data?.message ||
-            err.message ||
-            'Unable to load destinations'
-          )
-        }
-      } finally {
-        if (active) {
-          setLoading(false)
-        }
+  setError(
+    err.response?.data?.message ||
+    err.message ||
+    'Unknown API error'
+  )
+} finally {
+        setLoading(false)
       }
     }
 
     fetchDestinations()
-
-    return () => {
-      active = false
-    }
   }, [])
+
+  const states = useMemo(() => {
+    return [...new Set(
+      destinations.map(place => place.state).filter(Boolean)
+    )].sort()
+  }, [destinations])
+
+  const cities = useMemo(() => {
+    return [...new Set(
+      destinations
+        .filter(place => state === 'All' || place.state === state)
+        .map(place => place.city)
+        .filter(Boolean)
+    )].sort()
+  }, [destinations, state])
 
   const filtered = useMemo(() => {
     return destinations.filter(place => {
-      const matchesCategory =
-        category === 'All' ||
-        place.category?.toLowerCase() === category.toLowerCase()
-
-      const searchableText =
-        `${place.name || ''} ${place.city || ''} ${place.state || ''}`
-
       const matchesSearch =
-        searchableText.toLowerCase().includes(q.toLowerCase().trim())
+        `${place.name} ${place.city} ${place.state}`
+          .toLowerCase()
+          .includes(q.toLowerCase().trim())
 
-      return matchesCategory && matchesSearch
+      const matchesCategory =
+        category === 'All' || place.category === category
+
+      const matchesState =
+        state === 'All' || place.state === state
+
+      const matchesCity =
+        city === 'All' || place.city === city
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesState &&
+        matchesCity
+      )
     })
-  }, [destinations, q, category])
+  }, [destinations, q, category, state, city])
+
+  function resetFilters() {
+    setQ('')
+    setCategory('All')
+    setState('All')
+    setCity('All')
+  }
 
   return (
     <>
       <Helmet>
         <title>Explore Tourist Destinations in India | LocalGuide</title>
-
         <meta
           name="description"
-          content="Explore beautiful tourist destinations across India. Discover historical places, cultural attractions and natural wonders with LocalGuide."
+          content="Discover tourist destinations across India. Search by state, city and category with LocalGuide."
         />
-
         <link
           rel="canonical"
           href="https://local-guide-drab.vercel.app/explore"
@@ -103,15 +121,36 @@ export default function Explore() {
             <input
               value={q}
               onChange={e => setQ(e.target.value)}
-              placeholder="Search places, cities or states"
-              aria-label="Search destinations"
+              placeholder="Search destinations, cities or states"
             />
           </div>
 
           <select
+            value={state}
+            onChange={e => {
+              setState(e.target.value)
+              setCity('All')
+            }}
+          >
+            <option value="All">All States and UTs</option>
+            {states.map(item => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+
+          <select
+            value={city}
+            onChange={e => setCity(e.target.value)}
+          >
+            <option value="All">All Cities</option>
+            {cities.map(item => (
+              <option key={item} value={item}>{item}</option>
+            ))}
+          </select>
+
+          <select
             value={category}
             onChange={e => setCategory(e.target.value)}
-            aria-label="Filter by destination category"
           >
             <option value="All">All Categories</option>
             <option value="Heritage">Heritage</option>
@@ -122,32 +161,39 @@ export default function Explore() {
 
         </div>
 
+        <div style={{ margin: '20px 0' }}>
+          <span>{filtered.length} destinations found</span>
+
+          <button
+            onClick={resetFilters}
+            style={{ marginLeft: '15px', cursor: 'pointer' }}
+          >
+            Clear filters
+          </button>
+        </div>
+
         {loading && (
           <p className="empty">Loading destinations...</p>
         )}
 
         {error && !loading && (
-          <p className="empty">
-            Unable to load destinations: {error}. Please try again later.
-          </p>
+          <p className="empty">{error}</p>
         )}
 
         {!loading && !error && (
           <>
             <div className="destination-grid">
-
               {filtered.map(place => (
                 <DestinationCard
                   key={place.id}
                   place={place}
                 />
               ))}
-
             </div>
 
-            {!filtered.length && (
+            {filtered.length === 0 && (
               <p className="empty">
-                No destinations match your search.
+                No destinations found. Try changing your filters.
               </p>
             )}
           </>
